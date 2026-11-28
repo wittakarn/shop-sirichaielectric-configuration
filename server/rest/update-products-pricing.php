@@ -7,8 +7,14 @@ header("Content-Type: application/json; charset=utf-8");
 
 try {
     $business = new ProductBusiness();
-    $params = json_decode($_POST['data'], true);
-    $result = $business->updateProductsPricing($params['products']);
+    // sesq posts the product list as a bare JSON array.
+    $products = json_decode($_POST['data'], true);
+    if (!is_array($products)) {
+        http_response_code(400);
+        echo json_encode(['error' => 'data must be a JSON array of products']);
+        exit;
+    }
+    $result = $business->updateProductsPricing($products);
     echo json_encode(convertObjectToCamelCase($result));
 } catch (Throwable $e) {
     http_response_code(500);

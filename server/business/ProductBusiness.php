@@ -218,7 +218,9 @@ class ProductBusiness
                 'failedProducts' => $failedProducts
             ];
         } catch (Throwable $e) {
-            $this->dbh->rollBack();
+            if ($this->dbh->inTransaction()) {
+                $this->dbh->rollBack();
+            }
             throw new Exception("Failed to update products pricing: " . $e->getMessage());
         }
     }

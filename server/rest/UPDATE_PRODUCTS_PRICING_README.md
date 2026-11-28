@@ -18,28 +18,26 @@ This API endpoint allows batch updating of product prices. It accepts an array o
 POST /server/rest/update-products-pricing.php
 Content-Type: multipart/form-data
 
-data={"products":[...]}
+data=[...]
 ```
 
 ### Request Body Structure
-The request must include a `data` field containing a JSON string with the following structure:
+The request must include a `data` field containing a JSON array of product objects:
 
 ```json
-{
-  "products": [
-    {
-      "productId": 123,
-      "standardPrice": 1500.00,
-      "capitalPrice": 1200.00,
-      "bPrice": 1400.00
-    },
-    {
-      "productId": 456,
-      "ssPrice": 2000.00,
-      "sPrice": 1900.00
-    }
-  ]
-}
+[
+  {
+    "productId": 123,
+    "standardPrice": 1500.00,
+    "capitalPrice": 1200.00,
+    "bPrice": 1400.00
+  },
+  {
+    "productId": 456,
+    "ssPrice": 2000.00,
+    "sPrice": 1900.00
+  }
+]
 ```
 
 ### Product Object Fields
@@ -104,65 +102,57 @@ The request must include a `data` field containing a JSON string with the follow
 
 ### Example 1: Update Multiple Price Fields
 ```json
-{
-  "products": [
-    {
-      "productId": 100,
-      "standardPrice": 5000.00,
-      "capitalPrice": 4000.00,
-      "bPrice": 4500.00,
-      "cPrice": 4300.00
-    }
-  ]
-}
+[
+  {
+    "productId": 100,
+    "standardPrice": 5000.00,
+    "capitalPrice": 4000.00,
+    "bPrice": 4500.00,
+    "cPrice": 4300.00
+  }
+]
 ```
 
 ### Example 2: Update Single Price Field
 ```json
-{
-  "products": [
-    {
-      "productId": 200,
-      "bPrice": 3500.00
-    }
-  ]
-}
+[
+  {
+    "productId": 200,
+    "bPrice": 3500.00
+  }
+]
 ```
 
 ### Example 3: Batch Update with Mixed Fields
 ```json
-{
-  "products": [
-    {
-      "productId": 101,
-      "standardPrice": 1500.00,
-      "bPrice": 1400.00
-    },
-    {
-      "productId": 102,
-      "capitalPrice": 2000.00,
-      "ssPrice": 2500.00,
-      "sPrice": 2300.00
-    },
-    {
-      "productId": 103,
-      "aPrice": 1800.00,
-      "vbPrice": 1600.00
-    }
-  ]
-}
+[
+  {
+    "productId": 101,
+    "standardPrice": 1500.00,
+    "bPrice": 1400.00
+  },
+  {
+    "productId": 102,
+    "capitalPrice": 2000.00,
+    "ssPrice": 2500.00,
+    "sPrice": 2300.00
+  },
+  {
+    "productId": 103,
+    "aPrice": 1800.00,
+    "vbPrice": 1600.00
+  }
+]
 ```
 
 ### Example 4: Clear Price Value (Set to NULL)
 ```json
-{
-  "products": [
-    {
-      "productId": 150,
-      "fPrice": null
-    }
-  ]
-}
+[
+  {
+    "productId": 150,
+    "fPrice": null
+  }
+]
 ```
 
 ## Java Implementation Example
@@ -189,8 +179,7 @@ public class ProductPricingService {
     private final Gson gson = new Gson();
 
     public PricingUpdateResponse updateProductsPricing(List<ProductPricing> products) throws Exception {
-        // Build JSON payload
-        JsonObject payload = new JsonObject();
+        // Build JSON payload (a bare array of products)
         JsonArray productsArray = new JsonArray();
 
         for (ProductPricing product : products) {
@@ -238,8 +227,7 @@ public class ProductPricingService {
             productsArray.add(productObj);
         }
 
-        payload.add("products", productsArray);
-        String jsonData = gson.toJson(payload);
+        String jsonData = gson.toJson(productsArray);
 
         // Create HTTP request
         try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
@@ -431,7 +419,7 @@ CREATE TABLE `product` (
 ### Test with cURL
 ```bash
 curl -X POST "http://your-domain/server/rest/update-products-pricing.php" \
-  -F 'data={"products":[{"productId":123,"standardPrice":1500.00,"bPrice":1400.00}]}'
+  -F 'data=[{"productId":123,"standardPrice":1500.00,"bPrice":1400.00}]'
 ```
 
 ### Test Response Validation
